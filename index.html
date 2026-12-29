@@ -1,705 +1,298 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PublicChatroom</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      background: linear-gradient(180deg, #ffffff 0%, #111111 100%);
-    }
-
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .app-card {
-      width: 100%;
-      max-width: 500px;
-      height: 100dvh;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    @media (min-width: 601px) {
-      .app-card {
-        height: 90vh;
-        border-radius: 16px;
-        overflow: hidden;
-      }
-    }
-
-    /* Black-to-Dark Gray Gradient Header */
-    .card-header {
-      padding: 14px 20px;
-      background: linear-gradient(135deg, #000000 0%, #262626 100%);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 1.05rem;
-      letter-spacing: 0.3px;
-      flex-shrink: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      background: linear-gradient(135deg, #222222, #383838);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      position: relative;
-      transition: transform 0.1s ease, background 0.2s;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.95);
-    }
-
-    .tooltip {
-      visibility: hidden;
-      opacity: 0;
-      transition: opacity 0.2s;
-      background-color: #000000;
-      color: #ffffff;
-      text-align: center;
-      padding: 4px 8px;
-      border-radius: 4px;
-      position: absolute;
-      z-index: 10;
-      top: 130%;
-      right: 0;
-      white-space: nowrap;
-      font-size: 0.75rem;
-      font-weight: 600;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      border: 1px solid #444;
-    }
-
-    .icon-btn:hover .tooltip {
-      visibility: visible;
-      opacity: 1;
-    }
-
-    .screen {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      overflow: hidden;
-      background: #ffffff;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Profile Screen */
-    .profile-container {
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      overflow-y: auto;
-      background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 100%);
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-weight: 600;
-      font-size: 0.85rem;
-      color: #111111;
-    }
-
-    input, select {
-      padding: 12px;
-      border: 1px solid #cccccc;
-      border-radius: 8px;
-      font-size: 16px;
-      outline: none;
-      width: 100%;
-      background: #ffffff;
-      color: #111111;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus, select:focus {
-      border-color: #000000;
-      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
-    }
-
-    .error-msg {
-      color: #dc2626;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      padding: 12px;
-      background: linear-gradient(135deg, #000000 0%, #333333 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 1rem;
-      margin-top: 8px;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.9;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    /* Gradient Chat Screen Interface */
-    .chat-messages {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      -webkit-overflow-scrolling: touch;
-      background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%);
-    }
-
-    .message {
-      background: linear-gradient(135deg, #ffffff 0%, #f4f4f4 100%);
-      border: 1px solid #dcdcdc;
-      padding: 10px 14px;
-      border-radius: 10px;
-      max-width: 85%;
-      width: fit-content;
-      word-break: break-word;
-      font-size: 0.92rem;
-      line-height: 1.4;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    }
-
-    .message .user-tag {
-      font-weight: 600;
-      font-size: 0.75rem;
-      color: #222222;
-      margin-bottom: 4px;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .message .class-badge {
-      background: linear-gradient(135deg, #000000 0%, #444444 100%);
-      color: #ffffff;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.65rem;
-      font-weight: 500;
-    }
-
-    .chat-input-container {
-      padding: 12px 16px;
-      border-top: 1px solid #dcdcdc;
-      background: linear-gradient(180deg, #f9f9f9 0%, #ffffff 100%);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .chat-input-area {
-      display: flex;
-      gap: 8px;
-    }
-
-    .chat-input-area input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1px solid #cccccc;
-    }
-
-    .counter-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.75rem;
-      color: #666666;
-      padding: 0 2px;
-    }
-
-    .char-counter.limit {
-      color: #dc2626;
-      font-weight: bold;
-    }
-
-    .spam-warning {
-      color: #dc2626;
-      font-weight: 600;
-      display: none;
-    }
-
-    /* Leaderboard Screen */
-    .leaderboard-container {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-      background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 100%);
-    }
-
-    .leaderboard-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 6px;
-      color: #000000;
-      border-bottom: 2px solid #000000;
-      padding-bottom: 10px;
-    }
-
-    .lb-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: linear-gradient(135deg, #ffffff 0%, #f4f4f4 100%);
-      border: 1px solid #dcdcdc;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-
-    .lb-rank {
-      font-weight: 700;
-      font-size: 1rem;
-      width: 35px;
-      color: #111111;
-    }
-
-    .lb-user-info {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .lb-username {
-      font-weight: 600;
-      color: #000000;
-    }
-
-    .lb-class {
-      font-size: 0.75rem;
-      color: #666666;
-    }
-
-    .lb-score {
-      font-weight: 600;
-      background: linear-gradient(135deg, #000000 0%, #333333 100%);
-      color: #ffffff;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-    }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>tileGo</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --tile: #334155;
+    --tile-hover: #475569;
+    --locked: #0b1120;
+    --hide: #22c55e;
+    --strike: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0; padding: 16px;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .wrap { width: 100%; max-width: 760px; }
+  .card {
+    background: var(--panel); border-radius: 12px;
+    padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  h1 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: 0.5px; }
+  h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input {
+    flex: 1; min-width: 160px; padding: 10px 12px;
+    border-radius: 8px; border: 1px solid #475569;
+    background: #0f172a; color: var(--text); font-size: 1rem;
+  }
+  button {
+    padding: 10px 16px; border: none; border-radius: 8px;
+    background: var(--accent); color: #0f172a;
+    font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .boards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .boards { grid-template-columns: 1fr; } }
+  .grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+    margin-top: 8px;
+  }
+  .tile {
+    aspect-ratio: 1 / 1; border-radius: 6px;
+    background: var(--tile); border: 1px solid #475569;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; color: var(--muted); cursor: pointer;
+    user-select: none; transition: transform 0.08s;
+  }
+  .tile:hover:not(.locked) { background: var(--tile-hover); }
+  .tile.locked {
+    background: var(--locked); border-color: #1e293b;
+    color: #1e293b; cursor: not-allowed;
+  }
+  .tile.selected-hide { background: var(--hide); color: #052e16; font-weight: 800; border-color: #86efac; }
+  .tile.selected-strike { background: var(--strike); color: #fff; font-weight: 800; border-color: #fca5a5; }
+  .score {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; font-size: 1.05rem;
+  }
+  .badge {
+    background: #0f172a; border: 1px solid #334155;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.85rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #334155; }
+  th { color: var(--muted); font-weight: 600; }
+  .hidden { display: none; }
+</style>
 </head>
 <body>
-
-  <div class="app-card">
-    <div class="card-header">
-      <span id="headerTitle">Profile Setup</span>
-      
-      <div class="header-actions">
-        <!-- Leaderboard Toggle Button -->
-        <button id="leaderboardBtn" class="icon-btn hidden">
-          🏆
-          <div class="tooltip">Leaderboard</div>
-        </button>
-
-        <!-- Registered Profiles Counter -->
-        <div id="activeCounter" class="icon-btn hidden" style="cursor: default;">
-          👁️ <span id="userCount">0</span>
-          <div class="tooltip">Registered Profiles</div>
-        </div>
-
-        <!-- Exit / Sign Out Button -->
-        <button id="signOutBtn" class="icon-btn hidden" style="background: linear-gradient(135deg, #222222, #000000);">
-          Exit
-        </button>
-      </div>
-    </div>
-
-    <!-- 1. PROFILE CREATION SCREEN -->
-    <div id="profileScreen" class="screen profile-container">
-      <div class="form-group">
-        <label for="usernameInput">Username (4-12 characters, no spaces)</label>
-        <input type="text" id="usernameInput" placeholder="e.g. Alex99" maxlength="12" />
-        <div id="usernameError" class="error-msg"></div>
-      </div>
-
-      <div class="form-group">
-        <label for="formSelect">Select Form</label>
-        <select id="formSelect">
-          <option value="">-- Choose Form --</option>
-          <option value="1st Form">1st Form</option>
-          <option value="2nd Form">2nd Form</option>
-          <option value="3rd Form">3rd Form</option>
-          <option value="4th Form">4th Form</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="classSelect">Select Class</label>
-        <select id="classSelect" disabled>
-          <option value="">-- Select Form First --</option>
-        </select>
-        <div id="classError" class="error-msg"></div>
-      </div>
-
-      <button id="joinBtn" class="btn-primary">Join Chatroom</button>
-    </div>
-
-    <!-- 2. CHATROOM SCREEN -->
-    <div id="chatScreen" class="screen hidden">
-      <div class="chat-messages" id="messagesContainer"></div>
-      <div class="chat-input-container">
-        <div class="chat-input-area">
-          <input type="text" id="messageInput" placeholder="Type a message..." maxlength="100" />
-          <button id="sendBtn" class="btn-primary" style="margin-top: 0; padding: 10px 18px;">Send</button>
-        </div>
-        <div class="counter-row">
-          <span id="spamWarning" class="spam-warning">Slow down! Please wait a moment.</span>
-          <span id="charCounter" class="char-counter">0/100</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. LEADERBOARD SCREEN -->
-    <div id="leaderboardScreen" class="screen leaderboard-container hidden">
-      <div class="leaderboard-title">Top Chatters Leaderboard</div>
-      <div id="leaderboardList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      <button id="backToChatBtn" class="btn-primary" style="margin-top: auto;">Back to Chat</button>
-    </div>
+<div class="wrap">
+  <div class="card">
+    <h1>tileGo</h1>
+    <div class="muted">3-Round Expanding Grid (6×6 → 8×6 → 10×6). Hide on your pad, strike theirs.</div>
   </div>
 
-  <script>
-    const classData = {
-      "1st Form": ["1 Empathy", "1 Courage", "1 Excellence", "1 Respect", "1 Justice", "1 Honesty", "1 Responsibility", "1 Patriotism"],
-      "2nd Form": ["2 Empathy", "2 Courage", "2 Excellence", "2 Respect", "2 Justice", "2 Honesty", "2 Responsibility", "2 Patriotism"],
-      "3rd Form": ["3 Arts", "3 I.C.T.", "3 Business 1", "3 Business 2", "3 Tourism 1", "3 Tourism 2", "3 Industrial", "3 General", "3 Science"],
-      "4th Form": ["4 Arts", "4 I.C.T.", "4 Business 1", "4 Business 2", "4 Tourism 1", "4 Tourism 2", "4 Industrial", "4 General", "4 Science"]
-    };
+  <div id="lobby" class="card">
+    <div class="row">
+      <input id="username" placeholder="Enter username..." maxlength="20" />
+      <button onclick="joinGame()">Find Match</button>
+    </div>
+    <div id="lobby-status" class="muted" style="margin-top:8px;"></div>
+  </div>
 
-    const SUPABASE_URL = 'https://jrjcgrstosclwvtovfqm.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_RdENPnzJGKBhDRBiq6XWJw_hFZBDN7H';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <div id="game" class="card hidden">
+    <div class="score">
+      <span id="match-players"></span>
+      <span class="badge" id="round-badge">Round 1 / 3 (6×6)</span>
+    </div>
+    <div id="game-status" class="muted" style="margin:8px 0 12px;"></div>
 
-    let currentUser = { username: '', className: '' };
-    let lastMessageTime = 0;
+    <div class="boards">
+      <div>
+        <h2>Your Pad <span class="muted">(Hide green)</span></h2>
+        <div id="my-pad" class="grid"></div>
+      </div>
+      <div>
+        <h2>Opponent Pad <span class="muted">(Strike red)</span></h2>
+        <div id="enemy-pad" class="grid"></div>
+      </div>
+    </div>
 
-    const profileScreen = document.getElementById('profileScreen');
-    const chatScreen = document.getElementById('chatScreen');
-    const leaderboardScreen = document.getElementById('leaderboardScreen');
-    const headerTitle = document.getElementById('headerTitle');
-    const activeCounter = document.getElementById('activeCounter');
-    const leaderboardBtn = document.getElementById('leaderboardBtn');
-    const signOutBtn = document.getElementById('signOutBtn');
-    const userCount = document.getElementById('userCount');
-    const usernameInput = document.getElementById('usernameInput');
-    const formSelect = document.getElementById('formSelect');
-    const classSelect = document.getElementById('classSelect');
-    const usernameError = document.getElementById('usernameError');
-    const classError = document.getElementById('classError');
-    const joinBtn = document.getElementById('joinBtn');
-    const messagesContainer = document.getElementById('messagesContainer');
-    const messageInput = document.getElementById('messageInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const charCounter = document.getElementById('charCounter');
-    const spamWarning = document.getElementById('spamWarning');
-    const leaderboardList = document.getElementById('leaderboardList');
-    const backToChatBtn = document.getElementById('backToChatBtn');
+    <div class="row" style="margin-top:14px;">
+      <button id="submit-btn" onclick="submitMove()" disabled>Lock In Move</button>
+      <button id="new-match-btn" class="hidden" onclick="resetToLobby()">Play Again</button>
+    </div>
 
-    // Fetch total profiles count from database
-    async function fetchTotalProfilesCount() {
-      const { count, error } = await supabaseClient
-        .from('profiles')
-        .select('*', { count: 'exact', head: true });
+    <div id="history" style="margin-top:12px;" class="muted"></div>
+  </div>
 
-      if (!error && count !== null) {
-        userCount.textContent = count;
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;">Leaderboard</h2>
+      <button style="padding:6px 12px; font-size:0.8rem;" onclick="loadLeaderboard()">Refresh</button>
+    </div>
+    <table style="margin-top:8px;">
+      <thead><tr><th>#</th><th>Player</th><th>ELO</th><th>W-L-D</th></tr></thead>
+      <tbody id="lb-body"><tr><td colspan="4" class="muted">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const API = "https://jury-cad-competitors-believes.trycloudflare.com";
+const COLS = 6, TOTAL_ROWS = 10;
+const LETTERS = "ABCDEF";
+
+let username = "";
+let matchId = null;
+let myHide = null;
+let myStrike = null;
+let pollTimer = null;
+let lastState = null;
+
+function tileLabel(r, c) { return `${LETTERS[c]}${r + 1}`; }
+
+function renderPads(unlockedRows) {
+  const myPad = document.getElementById("my-pad");
+  const enemyPad = document.getElementById("enemy-pad");
+  myPad.innerHTML = "";
+  enemyPad.innerHTML = "";
+
+  for (let r = 0; r < TOTAL_ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const locked = r >= unlockedRows;
+
+      const t1 = document.createElement("div");
+      t1.className = "tile" + (locked ? " locked" : "");
+      if (myHide && myHide.r === r && myHide.c === c) t1.classList.add("selected-hide");
+      t1.textContent = locked ? "▪" : tileLabel(r, c);
+      if (!locked) {
+        t1.onclick = () => { myHide = { r, c }; renderPads(unlockedRows); updateSubmitBtn(); };
       }
+      myPad.appendChild(t1);
+
+      const t2 = document.createElement("div");
+      t2.className = "tile" + (locked ? " locked" : "");
+      if (myStrike && myStrike.r === r && myStrike.c === c) t2.classList.add("selected-strike");
+      t2.textContent = locked ? "▪" : tileLabel(r, c);
+      if (!locked) {
+        t2.onclick = () => { myStrike = { r, c }; renderPads(unlockedRows); updateSubmitBtn(); };
+      }
+      enemyPad.appendChild(t2);
+    }
+  }
+}
+
+function updateSubmitBtn() {
+  const btn = document.getElementById("submit-btn");
+  const canSubmit = lastState && lastState.status === "active" && !lastState.you_submitted && myHide && myStrike;
+  btn.disabled = !canSubmit;
+}
+
+async function joinGame() {
+  username = document.getElementById("username").value.trim();
+  if (!username) return;
+  document.getElementById("lobby-status").textContent = "Joining queue...";
+  try {
+    const res = await fetch(`${API}/join`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username })
+    });
+    const data = await res.json();
+    if (!res.ok) { document.getElementById("lobby-status").textContent = data.detail || "Error"; return; }
+    matchId = data.match_id;
+    myHide = null; myStrike = null;
+    document.getElementById("lobby").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    startPolling();
+  } catch (e) {
+    document.getElementById("lobby-status").textContent = "Could not reach server. Is Termux + tunnel running?";
+  }
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollState();
+  pollTimer = setInterval(pollState, 2000);
+}
+
+async function pollState() {
+  if (!matchId) return;
+  try {
+    const res = await fetch(`${API}/match/${matchId}?username=${encodeURIComponent(username)}`);
+    const st = await res.json();
+    if (!res.ok) return;
+
+    const roundChanged = lastState && lastState.round !== st.round;
+    lastState = st;
+    if (roundChanged) { myHide = null; myStrike = null; }
+
+    document.getElementById("match-players").textContent =
+      `${st.player1} (${st.p1_score}) vs ${st.player2 || "..."} (${st.p2_score})`;
+    document.getElementById("round-badge").textContent =
+      `Round ${st.round} / 3 (${st.unlocked_rows}×6)`;
+
+    const statusEl = document.getElementById("game-status");
+    const newBtn = document.getElementById("new-match-btn");
+
+    if (st.status === "waiting") {
+      statusEl.textContent = `Match ID: ${st.id} — Waiting for an opponent to join...`;
+      newBtn.classList.add("hidden");
+    } else if (st.status === "active") {
+      statusEl.textContent = st.you_submitted
+        ? "Move locked in! Waiting for opponent..."
+        : "Pick 1 tile on YOUR pad (green) and 1 tile on OPPONENT'S pad (red).";
+      newBtn.classList.add("hidden");
+    } else {
+      statusEl.textContent = st.winner === "DRAW" ? "Match finished — DRAW!" : `Match finished — Winner: ${st.winner}!`;
+      newBtn.classList.remove("hidden");
+      clearInterval(pollTimer);
+      loadLeaderboard();
     }
 
-    formSelect.addEventListener('change', () => {
-      const selectedForm = formSelect.value;
-      classSelect.innerHTML = '';
+    renderPads(st.unlocked_rows);
+    updateSubmitBtn();
 
-      if (!selectedForm || !classData[selectedForm]) {
-        classSelect.disabled = true;
-        classSelect.innerHTML = '<option value="">-- Select Form First --</option>';
-        return;
-      }
-
-      classSelect.disabled = false;
-      classSelect.innerHTML = '<option value="">-- Choose Class --</option>';
-      classData[selectedForm].forEach(cName => {
-        const opt = document.createElement('option');
-        opt.value = cName;
-        opt.textContent = cName;
-        classSelect.appendChild(opt);
-      });
-    });
-
-    messageInput.addEventListener('input', () => {
-      const length = messageInput.value.length;
-      charCounter.textContent = `${length}/100`;
-      if (length >= 100) {
-        charCounter.classList.add('limit');
-      } else {
-        charCounter.classList.remove('limit');
-      }
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      fetchTotalProfilesCount();
-      const savedProfile = localStorage.getItem('chat_profile');
-      if (savedProfile) {
-        try {
-          currentUser = JSON.parse(savedProfile);
-          enterChatroom();
-        } catch(e) {
-          localStorage.removeItem('chat_profile');
-        }
-      }
-    });
-
-    joinBtn.addEventListener('click', async () => {
-      usernameError.textContent = '';
-      classError.textContent = '';
-
-      const username = usernameInput.value.trim();
-      const selectedClass = classSelect.value;
-
-      let isValid = true;
-
-      if (/\s/.test(username)) {
-        usernameError.textContent = 'Username cannot contain spaces.';
-        isValid = false;
-      } else if (username.length < 4 || username.length > 12) {
-        usernameError.textContent = 'Username must be between 4 and 12 characters.';
-        isValid = false;
-      }
-
-      if (!selectedClass) {
-        classError.textContent = 'Please select a class.';
-        isValid = false;
-      }
-
-      if (!isValid) return;
-
-      const { data: existingUser } = await supabaseClient
-        .from('profiles')
-        .select('username')
-        .ilike('username', username)
-        .maybeSingle();
-
-      if (existingUser) {
-        usernameError.textContent = '⚠️ Username already exists!';
-        return;
-      }
-
-      const { error: insertError } = await supabaseClient
-        .from('profiles')
-        .insert([{ username: username, class_name: selectedClass, message_count: 0 }]);
-
-      if (insertError) {
-        usernameError.textContent = 'Error saving profile. Try another name.';
-        return;
-      }
-
-      currentUser = { username: username, className: selectedClass };
-      localStorage.setItem('chat_profile', JSON.stringify(currentUser));
-      enterChatroom();
-    });
-
-    async function enterChatroom() {
-      profileScreen.classList.add('hidden');
-      leaderboardScreen.classList.add('hidden');
-      chatScreen.classList.remove('hidden');
-      activeCounter.classList.remove('hidden');
-      leaderboardBtn.classList.remove('hidden');
-      signOutBtn.classList.remove('hidden');
-      headerTitle.textContent = "Public Chatroom";
-
-      fetchTotalProfilesCount();
-      fetchMessages();
-      subscribeToMessages();
+    const histEl = document.getElementById("history");
+    if (st.history.length) {
+      histEl.innerHTML = st.history.map(h =>
+        `R${h.round_num}: ${st.player1} ${h.p1_hit ? "HIT" : "miss"} | ${st.player2} ${h.p2_hit ? "HIT" : "miss"}`
+      ).join("<br/>");
+    } else {
+      histEl.textContent = "";
     }
+  } catch (e) {}
+}
 
-    signOutBtn.addEventListener('click', () => {
-      localStorage.removeItem('chat_profile');
-      location.reload();
-    });
+async function submitMove() {
+  if (!myHide || !myStrike || !matchId) return;
+  const res = await fetch(`${API}/match/${matchId}/move`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username,
+      hide_row: myHide.r, hide_col: myHide.c,
+      strike_row: myStrike.r, strike_col: myStrike.c
+    })
+  });
+  if (res.ok) pollState();
+}
 
-    leaderboardBtn.addEventListener('click', async () => {
-      chatScreen.classList.add('hidden');
-      leaderboardScreen.classList.remove('hidden');
-      headerTitle.textContent = "Leaderboard";
+function resetToLobby() {
+  if (pollTimer) clearInterval(pollTimer);
+  matchId = null; lastState = null; myHide = null; myStrike = null;
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("lobby").classList.remove("hidden");
+  document.getElementById("lobby-status").textContent = "";
+}
 
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('username, class_name, message_count')
-        .order('message_count', { ascending: false })
-        .limit(10);
+async function loadLeaderboard() {
+  try {
+    const res = await fetch(`${API}/leaderboard`);
+    const rows = await res.json();
+    const tbody = document.getElementById("lb-body");
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="4" class="muted">No matches yet.</td></tr>'; return; }
+    tbody.innerHTML = rows.map((r, i) =>
+      `<tr><td>${i+1}</td><td>${r.username}</td><td>${r.elo}</td><td>${r.wins}-${r.losses}-${r.draws}</td></tr>`
+    ).join("");
+  } catch (e) {}
+}
 
-      leaderboardList.innerHTML = '';
-
-      if (error || !data || data.length === 0) {
-        leaderboardList.innerHTML = '<div style="text-align:center; color:#666; padding:20px;">No leaderboard data yet.</div>';
-        return;
-      }
-
-      data.forEach((p, index) => {
-        const item = document.createElement('div');
-        item.className = 'lb-item';
-        item.innerHTML = `
-          <div class="lb-rank">#${index + 1}</div>
-          <div class="lb-user-info">
-            <span class="lb-username">${escapeHtml(p.username)}</span>
-            <span class="lb-class">${escapeHtml(p.class_name)}</span>
-          </div>
-          <div class="lb-score">${p.message_count} msgs</div>
-        `;
-        leaderboardList.appendChild(item);
-      });
-    });
-
-    backToChatBtn.addEventListener('click', () => {
-      leaderboardScreen.classList.add('hidden');
-      chatScreen.classList.remove('hidden');
-      headerTitle.textContent = "Public Chatroom";
-    });
-
-    function renderMessage(msg) {
-      const msgElement = document.createElement('div');
-      msgElement.className = 'message';
-      msgElement.innerHTML = `
-        <div class="user-tag">
-          <span>${escapeHtml(msg.username)}</span>
-          ${msg.class_name ? `<span class="class-badge">${escapeHtml(msg.class_name)}</span>` : ''}
-        </div>
-        <div class="text">${escapeHtml(msg.content)}</div>
-      `;
-      messagesContainer.appendChild(msgElement);
-      messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.innerText = text;
-      return div.innerHTML;
-    }
-
-    async function fetchMessages() {
-      const { data, error } = await supabaseClient
-        .from('messages')
-        .select('*')
-        .order('created_at', { ascending: true })
-        .limit(100);
-
-      if (error) {
-        console.error('Error fetching messages:', error);
-        return;
-      }
-
-      data.forEach(renderMessage);
-    }
-
-    async function sendMessage() {
-      const content = messageInput.value.trim();
-      if (!content) return;
-
-      const now = Date.now();
-      if (now - lastMessageTime < 1500) {
-        spamWarning.style.display = 'block';
-        setTimeout(() => { spamWarning.style.display = 'none'; }, 2000);
-        return;
-      }
-      lastMessageTime = now;
-
-      const trimmedContent = content.substring(0, 100);
-      messageInput.value = '';
-      charCounter.textContent = '0/100';
-      charCounter.classList.remove('limit');
-      spamWarning.style.display = 'none';
-
-      const { error } = await supabaseClient
-        .from('messages')
-        .insert([{
-          username: currentUser.username,
-          class_name: currentUser.className,
-          content: trimmedContent
-        }]);
-
-      if (error) {
-        console.error('Error sending message:', error);
-      }
-    }
-
-    function subscribeToMessages() {
-      supabaseClient
-        .channel('public:messages')
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'messages' },
-          (payload) => {
-            renderMessage(payload.new);
-          }
-        )
-        .subscribe();
-    }
-
-    sendBtn.addEventListener('click', sendMessage);
-    messageInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') sendMessage();
-    });
-  </script>
+loadLeaderboard();
+</script>
 </body>
 </html>
-
